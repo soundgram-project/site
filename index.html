@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoundGram — Telegram-клиент со встроенной музыкой в FLAC и обходом блокировок</title>
+  <meta name="description" content="SoundGram для Android — клиент Telegram на базе Cherrygram со встроенной музыкальной медиатекой в FLAC, поиском, профилями исполнителей, плейлистами, альбомами, синхронизированными текстами песен, обоями списка чатов и обходом замедления без VPN." />
+  <meta name="theme-color" content="#090A0C" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SoundGram — Telegram, в котором живёт музыка" />
+  <meta property="og:description" content="Поиск музыки, профили артистов, альбомы, плейлисты, тексты песен, FLAC, эквалайзер и встроенный обход блокировок без VPN в одном Android-клиенте." />
+  <meta property="og:image" content="assets/brand/apple-touch-icon.png" />
+
+  <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="SoundGram">
+        <img src="assets/brand/soundgram-icon.webp" alt="SoundGram" class="brand-icon" width="32" height="32" />
+        <span class="brand-name">SoundGram</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#catalog" data-i18n="nav.catalog">Медиатека</a>
+        <a href="#audio" data-i18n="nav.audio">Волна и звук</a>
+        <a href="#interface" data-i18n="nav.interface">Интерфейс</a>
+        <a href="#bypass" data-i18n="nav.bypass">Обход</a>
+        <a href="#screens" data-i18n="nav.screens">Экраны</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="lang-switch mono" id="langSwitch" aria-label="Switch language">
+          <span class="lang-opt is-active" data-lang="ru">RU</span>
+          <span class="lang-sep">/</span>
+          <span class="lang-opt" data-lang="en">EN</span>
+        </button>
+        <a href="https://github.com/soundgram-project/SoundGram" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.03 11.03 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#download" class="btn btn-primary" data-i18n="nav.cta">Скачать APK</a>
+      </div>
+
+      <button type="button" class="burger" id="burgerBtn" aria-label="Меню" aria-expanded="false" aria-controls="mobileDrawer">
+        <span></span><span></span>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#catalog" data-i18n="nav.catalog">Медиатека</a>
+      <a href="#audio" data-i18n="nav.audio">Волна и звук</a>
+      <a href="#interface" data-i18n="nav.interface">Интерфейс</a>
+      <a href="#bypass" data-i18n="nav.bypass">Обход</a>
+      <a href="#screens" data-i18n="nav.screens">Экраны</a>
+      <a href="#download" data-i18n="nav.download">Скачать</a>
+      <div class="mobile-drawer-footer">
+        <a href="https://github.com/soundgram-project/SoundGram" target="_blank" rel="noopener noreferrer" class="btn btn-outline">GitHub</a>
+        <a href="#download" class="btn btn-primary" data-i18n="nav.cta">Скачать APK</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker mono" data-i18n="hero.kicker">Android-клиент · Telegram 13.2.2 + Cherrygram</p>
+
+          <h1 class="hero-title" data-i18n="hero.title">
+            Telegram, в&nbsp;котором живёт музыка.
+          </h1>
+
+          <p class="hero-lead" data-i18n="hero.lead">
+            Поиск треков, профили исполнителей, альбомы, плейлисты и&nbsp;тексты песен прямо в&nbsp;нижней вкладке. Потоковое аудио в&nbsp;FLAC, локальная «Моя&nbsp;волна», 5&#8209;полосный эквалайзер и&nbsp;встроенный обход блокировок без&nbsp;VPN.
+          </p>
+
+          <div class="hero-actions">
+            <a href="https://t.me/Soundgram_updates" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span data-i18n="hero.btnDownload">Скачать в @Soundgram_updates</span>
+            </a>
+            <a href="https://github.com/soundgram-project/SoundGram" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">
+              <span data-i18n="hero.btnSource">Исходный код</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+          </div>
+
+          <dl class="spec-strip">
+            <div>
+              <dt data-i18n="hero.spec1Label">Пакет</dt>
+              <dd class="mono">com.soundgram.music</dd>
+            </div>
+            <div>
+              <dt data-i18n="hero.spec2Label">Аудио</dt>
+              <dd class="mono">FLAC · 5-Band EQ</dd>
+            </div>
+            <div>
+              <dt data-i18n="hero.spec3Label">Сеть</dt>
+              <dd class="mono" data-i18n="hero.spec3Val">Без VPN (TG-WS)</dd>
+            </div>
+            <div>
+              <dt data-i18n="hero.spec4Label">Платформа</dt>
+              <dd class="mono">Android 7.0 – 16</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Real Phone Stage -->
+        <div class="hero-stage">
+          <div class="stage-controls" role="tablist" aria-label="Выбор экрана SoundGram">
+            <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-screen="wave" data-i18n="stage.tabWave">Моя волна</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-screen="player" data-i18n="stage.tabPlayer">Плеер MD3</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-screen="lyrics" data-i18n="stage.tabLyrics">Тексты песен</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-screen="search" data-i18n="stage.tabSearch">Поиск</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-screen="artist" data-i18n="stage.tabArtist">Исполнители</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-screen="chat-wallpaper" data-i18n="stage.tabChats">Обои в чатах</button>
+          </div>
+
+          <div class="phone-wrap">
+            <button type="button" class="phone-frame" id="heroPhone" aria-label="Увеличить скриншот">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-camera" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <img
+                  id="heroScreenImg"
+                  src="assets/screens/wave.webp"
+                  alt="Экран Моя волна в SoundGram"
+                  width="720"
+                  height="1502"
+                />
+              </div>
+              <div class="phone-btn-power" aria-hidden="true"></div>
+              <div class="phone-btn-vol" aria-hidden="true"></div>
+            </button>
+
+            <p class="stage-caption" id="stageDesc">
+              Настройка потока по жанру и настроению. Обучается локально на устройстве.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Music Catalog Showcase: Search, Artists, Playlists, Albums, Lyrics -->
+    <section class="section" id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="catalog.title">
+            Полноценный стриминг внутри мессенджера.
+          </h2>
+          <p class="section-sub" data-i18n="catalog.sub">
+            Вся музыкальная медиатека открывается во вкладке «Музыка»: поиск по стримингу, карточки артистов, альбомы, плейлисты и синхронизированные тексты песен.
+          </p>
+        </div>
+
+        <div class="catalog-showcase">
+          <div class="catalog-list" role="tablist" aria-label="Разделы музыки SoundGram">
+            <button type="button" class="catalog-item is-active" role="tab" aria-selected="true" data-catalog-screen="search">
+              <span class="catalog-title" data-i18n="catalog.s1Title">Поиск по стриминговой библиотеке</span>
+              <span class="catalog-desc" data-i18n="catalog.s1Desc">Фильтры по трекам, исполнителям и альбомам. Находит релизы даже по строке из песни.</span>
+            </button>
+
+            <button type="button" class="catalog-item" role="tab" aria-selected="false" data-catalog-screen="artist">
+              <span class="catalog-title" data-i18n="catalog.s2Title">Профили исполнителей</span>
+              <span class="catalog-desc" data-i18n="catalog.s2Desc">Собственная страница артиста с популярными треками, дискографией и запуском персональной «Волны артиста».</span>
+            </button>
+
+            <button type="button" class="catalog-item" role="tab" aria-selected="false" data-catalog-screen="playlist">
+              <span class="catalog-title" data-i18n="catalog.s3Title">Плейлисты и импорт</span>
+              <span class="catalog-desc" data-i18n="catalog.s3Desc">Создавайте свои подборки или импортируйте готовые плейлисты: сортировка по недавним, алфавиту и своему порядку.</span>
+            </button>
+
+            <button type="button" class="catalog-item" role="tab" aria-selected="false" data-catalog-screen="album">
+              <span class="catalog-title" data-i18n="catalog.s4Title">Альбомы с обложками и треклистом</span>
+              <span class="catalog-desc" data-i18n="catalog.s4Desc">Полноэкранные карточки релизов с длительностью, сохранением в библиотеку и переходом к исполнителю.</span>
+            </button>
+
+            <button type="button" class="catalog-item" role="tab" aria-selected="false" data-catalog-screen="lyrics">
+              <span class="catalog-title" data-i18n="catalog.s5Title">Синхронизированные тексты песен</span>
+              <span class="catalog-desc" data-i18n="catalog.s5Desc">Строки подсвечиваются синхронно с воспроизведением прямо в адаптивном плеере — без сторонних ботов.</span>
+            </button>
+          </div>
+
+          <div class="catalog-stage">
+            <button type="button" class="phone-frame phone-frame-md" id="catalogPhone" aria-label="Увеличить скриншот каталога">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-camera" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <img
+                  id="catalogScreenImg"
+                  src="assets/screens/search.webp"
+                  alt="Поиск музыки в SoundGram"
+                  width="720"
+                  height="1502"
+                />
+              </div>
+            </button>
+            <p class="catalog-mobile-desc" id="catalogMobileDesc">
+              Фильтры по трекам, исполнителям и альбомам. Находит релизы даже по строке из песни.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audio Engine: My Wave + Lossless FLAC & 5-band EQ -->
+    <section class="section section-alt" id="audio">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="audio.title">
+            «Моя волна» и звук без потерь.
+          </h2>
+          <p class="section-sub" data-i18n="audio.sub">
+            Поток подстраивается под дослушивания и пропуски локально на телефоне, треки подгружаются в FLAC, а звучание можно докрутить встроенным 5-полосным эквалайзером.
+          </p>
+        </div>
+
+        <div class="audio-split">
+          <!-- My Wave Interactive Demo -->
+          <div class="audio-panel">
+            <div class="panel-head">
+              <div>
+                <h3 data-i18n="wave.cardTitle">Настройка «Моей волны»</h3>
+                <p data-i18n="wave.cardDesc">Выберите жанр и настроение — модель рекомендаций хранит историю вкуса только на устройстве, без отправки в облако.</p>
+              </div>
+              <span class="mono freq-readout" id="freqReadout">100.0 МГц</span>
+            </div>
+
+            <div class="tuner-widget" aria-label="Эмулятор Моей волны">
+              <div class="tuner-genres" id="tunerGenres">
+                <button type="button" class="genre-chip is-active" data-freq="100.0" data-amp="0.65" data-speed="1.0" data-genre="Любой жанр">Любой жанр</button>
+                <button type="button" class="genre-chip" data-freq="94.2" data-amp="0.38" data-speed="0.55" data-genre="Эмбиент">Эмбиент</button>
+                <button type="button" class="genre-chip" data-freq="97.8" data-amp="0.48" data-speed="0.72" data-genre="Ло-фай">Ло-фай</button>
+                <button type="button" class="genre-chip" data-freq="103.6" data-amp="0.92" data-speed="1.45" data-genre="Фонк">Фонк</button>
+                <button type="button" class="genre-chip" data-freq="106.4" data-amp="0.82" data-speed="1.25" data-genre="Рок">Рок</button>
+                <button type="button" class="genre-chip" data-freq="108.0" data-amp="0.76" data-speed="1.35" data-genre="Электроника">Электроника</button>
+              </div>
+
+              <canvas id="waveCanvas" width="640" height="100" aria-label="Визуализация волны"></canvas>
+
+              <div class="tuner-mood">
+                <span class="mono mood-end" data-i18n="wave.calm">Спокойно</span>
+                <div class="mood-pills" id="moodPills">
+                  <button type="button" class="mood-btn" data-mood="calm" data-mult="0.6" data-i18n="wave.moodCalm">Спокойное</button>
+                  <button type="button" class="mood-btn is-active" data-mood="upbeat" data-mult="1.0" data-i18n="wave.moodUpbeat">Бодрое</button>
+                  <button type="button" class="mood-btn" data-mood="drive" data-mult="1.35" data-i18n="wave.moodDrive">Бодро</button>
+                </div>
+                <span class="mono mood-end" data-i18n="wave.energetic">Бодро</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Band EQ & Lossless -->
+          <div class="audio-panel">
+            <div class="panel-head">
+              <div>
+                <h3 data-i18n="eq.title">FLAC и 5-полосный эквалайзер</h3>
+                <p data-i18n="eq.desc">Автоподбор зеркал lossless-потока с мгновенным откатом на MP3 320, плюс 10 пресетов эквалайзера, Bass Boost, виртуализатор и кроссфейд.</p>
+              </div>
+            </div>
+
+            <div class="eq-preview">
+              <div class="eq-presets" id="eqPresets">
+                <button type="button" class="eq-btn" data-preset="flat">Flat</button>
+                <button type="button" class="eq-btn is-active" data-preset="rock">Rock</button>
+                <button type="button" class="eq-btn" data-preset="pop">Pop</button>
+                <button type="button" class="eq-btn" data-preset="vocal">Vocal</button>
+                <button type="button" class="eq-btn" data-preset="bass">Bass</button>
+              </div>
+              <svg id="eqSvg" viewBox="0 0 320 92" class="eq-svg" aria-label="Кривая эквалайзера">
+                <line x1="20" y1="46" x2="300" y2="46" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3 3"/>
+                <path id="eqArea" d="" fill="rgba(42,171,238,0.14)"/>
+                <path id="eqCurve" d="" fill="none" stroke="#2AABEE" stroke-width="2.5" stroke-linecap="round"/>
+                <g id="eqDots"></g>
+              </svg>
+              <div class="eq-bands mono">
+                <span>60 Hz</span><span>230 Hz</span><span>910 Hz</span><span>3 kHz</span><span>14 kHz</span>
+              </div>
+            </div>
+
+            <ul class="clean-list">
+              <li data-i18n="eq.p1">Несколько независимых источников FLAC с проверкой пинга в настройках</li>
+              <li data-i18n="eq.p2">Полноэкранный MD3-плеер с палитрой обложки, бейджем FLAC и скоростью 0.5x–2x</li>
+              <li data-i18n="eq.p3">Стеклянный мини-плеер и компактная карточка поверх чатов</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat-list Wallpapers & Privacy -->
+    <section class="section" id="interface">
+      <div class="container">
+        <div class="feature-split">
+          <div class="feature-visual">
+            <button type="button" class="phone-frame phone-frame-sm lightbox-trigger" data-screen="chat-wallpaper" aria-label="Увеличить скриншот обоев в списке чатов">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <img src="assets/screens/chat-wallpaper.webp" alt="Обои в списке чатов в SoundGram" width="720" height="1502" />
+              </div>
+            </button>
+          </div>
+
+          <div class="feature-copy">
+            <h2 class="section-title" data-i18n="ui.title">
+              Обои в списке чатов и удобная нижняя панель.
+            </h2>
+            <p class="section-sub" data-i18n="ui.sub">
+              В SoundGram можно поставить собственные обои прямо на фон списка чатов, а папки, поиск и вкладка «Музыка» остаются под рукой в полупрозрачной нижней панели.
+            </p>
+
+            <div class="split-points">
+              <div class="sp-row">
+                <h3 data-i18n="ui.p1Title">Любые обои под ваши папки чатов</h3>
+                <p data-i18n="ui.p1Desc">Выбирайте собственное изображение для главного списка диалогов и настраивайте прозрачность элементов.</p>
+              </div>
+              <div class="sp-row">
+                <h3 data-i18n="ui.p2Title">Экстренный пароль на экране блокировки</h3>
+                <p data-i18n="ui.p2Desc">Задайте второй пароль в разделе конфиденциальности: если ввести его вместо основного, клиент мгновенно выйдет из всех аккаунтов на устройстве. Рядом — подтверждение удаления чатов по биометрии и скрытие архива.</p>
+              </div>
+            </div>
+
+            <div class="inline-links">
+              <button type="button" class="link-pill lightbox-trigger" data-screen="privacy" data-i18n="ui.btnPrivacy">Посмотреть экран приватности</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Non-VPN Bypass -->
+    <section class="section section-alt" id="bypass">
+      <div class="container">
+        <div class="feature-split feature-split-reverse">
+          <div class="feature-copy">
+            <h2 class="section-title" data-i18n="bypass.title">
+              Обход замедления без&nbsp;VPN и&nbsp;разряда батареи.
+            </h2>
+            <p class="section-sub" data-i18n="bypass.sub">
+              Встроенный локальный прокси работает внутри самого клиента на <code>127.0.0.1:1443</code>: не занимает системный слот VPN и не влияет на остальные приложения.
+            </p>
+
+            <div class="split-points">
+              <div class="sp-row">
+                <h3 data-i18n="bypass.f1Title">Автоподбор рабочего маршрута</h3>
+                <p data-i18n="bypass.f1Desc">В один тап проверяет реальный пинг и стабильность соединения через встроенный DoH DNS, отсеивая заглушки провайдера.</p>
+              </div>
+              <div class="sp-row">
+                <h3 data-i18n="bypass.f2Title">Нулевой фон в выключенном состоянии</h3>
+                <p data-i18n="bypass.f2Desc">Когда обход отключён, сетевые сервисы полностью остановлены. Если на телефоне включён системный VPN, прокси автоматически уступает ему канал.</p>
+              </div>
+              <div class="sp-row">
+                <h3 data-i18n="bypass.f3Title">Работает и для сообщений, и для FLAC</h3>
+                <p data-i18n="bypass.f3Desc">Туннель пропускает не только трафик Telegram, но и потоки lossless-музыки при ограничениях со стороны провайдера.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-visual">
+            <button type="button" class="phone-frame phone-frame-sm lightbox-trigger" data-screen="bypass" aria-label="Увеличить экран обхода блокировок">
+              <div class="phone-speaker" aria-hidden="true"></div>
+              <div class="phone-screen">
+                <img src="assets/screens/bypass.webp" alt="Экран Обход блокировок в SoundGram" width="720" height="1502" />
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Screenshots Gallery -->
+    <section class="section" id="screens">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2 class="section-title" data-i18n="screens.title">Скриншоты с реального устройства.</h2>
+          </div>
+          <p class="gallery-hint" data-i18n="screens.hint">Нажмите на любой экран, чтобы открыть в полном размере</p>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <button type="button" class="shot-card lightbox-trigger" data-screen="search">
+            <img src="assets/screens/search.webp" alt="Поиск музыки" />
+            <div class="shot-meta"><strong data-i18n="shot.search">Поиск музыки</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="artist">
+            <img src="assets/screens/artist.webp" alt="Профиль исполнителя" />
+            <div class="shot-meta"><strong data-i18n="shot.artist">Профиль артиста</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="playlist">
+            <img src="assets/screens/playlist.webp" alt="Плейлист" />
+            <div class="shot-meta"><strong data-i18n="shot.playlist">Плейлисты</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="album">
+            <img src="assets/screens/album.webp" alt="Страница альбома" />
+            <div class="shot-meta"><strong data-i18n="shot.album">Альбомы</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="lyrics">
+            <img src="assets/screens/lyrics.webp" alt="Синхронизированные тексты песен" />
+            <div class="shot-meta"><strong data-i18n="shot.lyrics">Тексты песен</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="chat-wallpaper">
+            <img src="assets/screens/chat-wallpaper.webp" alt="Обои в списке чатов" />
+            <div class="shot-meta"><strong data-i18n="shot.chats">Обои в чатах</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="wave">
+            <img src="assets/screens/wave.webp" alt="Моя волна" />
+            <div class="shot-meta"><strong data-i18n="shot.wave">Моя волна</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="player">
+            <img src="assets/screens/player.webp" alt="MD3 Плеер с FLAC" />
+            <div class="shot-meta"><strong data-i18n="shot.player">MD3 Плеер</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="library">
+            <img src="assets/screens/library.webp" alt="Медиатека с FLAC" />
+            <div class="shot-meta"><strong data-i18n="shot.library">Медиатека</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="equalizer">
+            <img src="assets/screens/equalizer.webp" alt="Эквалайзер AudioFX" />
+            <div class="shot-meta"><strong data-i18n="shot.equalizer">Эквалайзер</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="bypass">
+            <img src="assets/screens/bypass.webp" alt="Обход блокировок" />
+            <div class="shot-meta"><strong data-i18n="shot.bypass">Обход блокировок</strong></div>
+          </button>
+          <button type="button" class="shot-card lightbox-trigger" data-screen="privacy">
+            <img src="assets/screens/privacy.webp" alt="Конфиденциальность" />
+            <div class="shot-meta"><strong data-i18n="shot.privacy">Приватность</strong></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Specs -->
+    <section class="section section-alt" id="download">
+      <div class="container download-layout">
+        <div class="download-box">
+          <h2 class="section-title" data-i18n="dl.title">Установить SoundGram.</h2>
+          <p class="section-sub" data-i18n="dl.sub">
+            Свежие APK&#8209;сборки публикуются в&nbsp;официальном канале обновлений. Исходный код открыт под&nbsp;лицензией GNU&nbsp;GPL&nbsp;v2+.
+          </p>
+
+          <div class="dl-links">
+            <a href="https://t.me/Soundgram_updates" target="_blank" rel="noopener noreferrer" class="dl-card dl-card-primary">
+              <div>
+                <strong data-i18n="dl.apkTitle">Канал с APK-релизом</strong>
+                <span class="mono dl-handle">@Soundgram_updates</span>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+
+            <a href="https://t.me/soundgram_project" target="_blank" rel="noopener noreferrer" class="dl-card">
+              <div>
+                <strong data-i18n="dl.channelTitle">Канал проекта</strong>
+                <span class="mono dl-handle">@soundgram_project</span>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+
+            <a href="https://t.me/soundgram_chat" target="_blank" rel="noopener noreferrer" class="dl-card">
+              <div>
+                <strong data-i18n="dl.chatTitle">Чат пользователей</strong>
+                <span class="mono dl-handle">@soundgram_chat</span>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+
+            <a href="https://github.com/soundgram-project/SoundGram" target="_blank" rel="noopener noreferrer" class="dl-card">
+              <div>
+                <strong data-i18n="dl.gitTitle">Репозиторий на GitHub</strong>
+                <span class="mono dl-handle">soundgram-project/SoundGram</span>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+          </div>
+
+          <div class="auth-note" id="privacy">
+            <strong data-i18n="dl.noteTitle">Вход в аккаунт и приватность</strong>
+            <p data-i18n="dl.noteBody">
+              Согласно политике Telegram для сторонних клиентов, вход по&nbsp;СМС и&nbsp;смена номера отключены — используйте QR&#8209;код или код, пришедший в&nbsp;активную сессию официального Telegram. Данные «Моей волны», история прослушивания и&nbsp;настройки обхода хранятся только локально на&nbsp;вашем устройстве.
+            </p>
+          </div>
+        </div>
+
+        <aside class="specs-panel" aria-label="Технические характеристики сборки">
+          <div class="specs-header" data-i18n="spec.header">О сборке</div>
+          <dl class="specs-table">
+            <div><dt data-i18n="spec.app">Приложение</dt><dd class="mono">SoundGram</dd></div>
+            <div><dt data-i18n="spec.pkg">Package ID</dt><dd class="mono">com.soundgram.music</dd></div>
+            <div><dt data-i18n="spec.base">База Telegram</dt><dd class="mono">v13.2.2</dd></div>
+            <div><dt data-i18n="spec.fork">Модификация</dt><dd class="mono">Cherrygram 11.6.0</dd></div>
+            <div><dt data-i18n="spec.sdk">Android</dt><dd class="mono">API 24–36 (7.0 – 16)</dd></div>
+            <div><dt data-i18n="spec.abi">Архитектура</dt><dd class="mono">arm64-v8a / universal</dd></div>
+            <div><dt data-i18n="spec.audio">Аудио</dt><dd class="mono">FLAC · MP3 320 · 5-Band EQ</dd></div>
+            <div><dt data-i18n="spec.proxy">Обход блокировок</dt><dd class="mono">TG-WS + CF HTTP/2</dd></div>
+            <div><dt data-i18n="spec.license">Лицензия</dt><dd class="mono">GNU GPL v2+</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/brand/soundgram-icon.webp" alt="" width="24" height="24" />
+        <span>SoundGram</span>
+        <span class="mono footer-sep">·</span>
+        <span class="mono">GPLv2+</span>
+      </div>
+      <p class="footer-copy" data-i18n="footer.copy">
+        Неофициальный open-source клиент Telegram на базе Cherrygram. Все товарные знаки принадлежат их владельцам.
+      </p>
+      <div class="footer-links mono">
+        <a href="https://github.com/soundgram-project/SoundGram" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://t.me/soundgram_project" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="https://t.me/soundgram_chat" target="_blank" rel="noopener noreferrer">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Просмотр скриншота">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Закрыть">✕</button>
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Предыдущий скриншот">‹</button>
+    <figure class="lb-figure" id="lbFigure">
+      <img id="lbImg" src="" alt="" />
+      <figcaption id="lbCaption"></figcaption>
+    </figure>
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Следующий скриншот">›</button>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
