@@ -128,10 +128,10 @@
       "nav.screens": "Экраны",
       "nav.download": "Скачать",
       "nav.cta": "Скачать APK",
-      "hero.kicker": "Android-клиент · Telegram 13.2.2 + Cherrygram",
+      "hero.kicker": "Android-клиент · SoundGram + Cherrygram",
       "hero.title": "Telegram, в\u00a0котором живёт музыка.",
       "hero.lead": "Поиск треков, профили исполнителей, альбомы, плейлисты и\u00a0тексты песен прямо в\u00a0нижней вкладке. Потоковое аудио в\u00a0FLAC, локальная «Моя\u00a0волна», 5&#8209;полосный эквалайзер и\u00a0встроенный обход блокировок без\u00a0VPN.",
-      "hero.btnDownload": "Скачать в @Soundgram_updates",
+      "hero.btnDownload": "Скачать APK",
       "hero.btnSource": "Исходный код",
       "hero.spec1Label": "Пакет",
       "hero.spec2Label": "Аудио",
@@ -200,8 +200,8 @@
       "shot.bypass": "Обход блокировок",
       "shot.privacy": "Приватность",
       "dl.title": "Установить SoundGram.",
-      "dl.sub": "Свежие APK&#8209;сборки публикуются в\u00a0официальном канале обновлений. Исходный код открыт под\u00a0лицензией GNU&nbsp;GPL&nbsp;v2+.",
-      "dl.apkTitle": "Канал с APK-релизом",
+      "dl.sub": "Свежие APK&#8209;сборки публикуются на\u00a0GitHub&nbsp;Releases. Исходный код открыт под\u00a0лицензией GNU&nbsp;GPL&nbsp;v2+.",
+      "dl.apkTitle": "Скачать APK",
       "dl.channelTitle": "Канал проекта",
       "dl.chatTitle": "Чат пользователей",
       "dl.gitTitle": "Репозиторий на GitHub",
@@ -209,8 +209,8 @@
       "dl.noteBody": "Согласно политике Telegram для сторонних клиентов, вход по\u00a0СМС и\u00a0смена номера отключены — используйте QR&#8209;код или код, пришедший в\u00a0активную сессию официального Telegram. Данные «Моей волны», история прослушивания и\u00a0настройки обхода хранятся только локально на\u00a0вашем устройстве.",
       "spec.header": "О сборке",
       "spec.app": "Приложение",
+      "spec.version": "Версия клиента",
       "spec.pkg": "Package ID",
-      "spec.base": "База Telegram",
       "spec.fork": "Модификация",
       "spec.sdk": "Android",
       "spec.abi": "Архитектура",
@@ -227,10 +227,10 @@
       "nav.screens": "Screens",
       "nav.download": "Download",
       "nav.cta": "Get APK",
-      "hero.kicker": "Android Client · Telegram 13.2.2 + Cherrygram",
+      "hero.kicker": "Android Client · SoundGram + Cherrygram",
       "hero.title": "Telegram where music actually lives.",
       "hero.lead": "Search tracks, artist profiles, albums, playlists, and synced lyrics right in the bottom bar. Lossless FLAC streaming, on-device My Wave, 5-band equalizer, and built-in non-VPN throttling bypass.",
-      "hero.btnDownload": "Download via @Soundgram_updates",
+      "hero.btnDownload": "Download APK",
       "hero.btnSource": "Source Code",
       "hero.spec1Label": "Package",
       "hero.spec2Label": "Audio",
@@ -299,8 +299,8 @@
       "shot.bypass": "DPI Bypass",
       "shot.privacy": "Privacy",
       "dl.title": "Install SoundGram.",
-      "dl.sub": "Latest APK builds are published in the official updates channel. Source code is open under GNU GPL v2+.",
-      "dl.apkTitle": "APK Releases Channel",
+      "dl.sub": "Latest APK builds are published on GitHub Releases. Source code is open under GNU GPL v2+.",
+      "dl.apkTitle": "Download APK",
       "dl.channelTitle": "Project Channel",
       "dl.chatTitle": "Community Chat",
       "dl.gitTitle": "GitHub Repository",
@@ -308,8 +308,8 @@
       "dl.noteBody": "Per Telegram's policy for third-party clients, SMS login and phone number changes are disabled — sign in via QR code or a code sent to an active official Telegram session. My Wave training, listening stats, and bypass configs stay strictly on-device.",
       "spec.header": "Build Specification",
       "spec.app": "Application",
+      "spec.version": "Client Version",
       "spec.pkg": "Package ID",
-      "spec.base": "Telegram Base",
       "spec.fork": "Fork Base",
       "spec.sdk": "Android",
       "spec.abi": "Architecture",
@@ -375,6 +375,10 @@
     if (activeChip) {
       const unit = lang === "ru" ? "МГц" : "MHz";
       document.getElementById("freqReadout").textContent = `${activeChip.dataset.freq} ${unit}`;
+    }
+
+    if (typeof renderApkState === "function") {
+      renderApkState();
     }
   }
 
@@ -706,4 +710,186 @@
     if (e.key === "ArrowLeft") renderLightbox(lbIndex - 1);
     if (e.key === "ArrowRight") renderLightbox(lbIndex + 1);
   });
+
+  // ------------------------------------------------------------------------
+  // GitHub APK Release Resolver & Filename Version Parser
+  // ------------------------------------------------------------------------
+  const GH_OWNER = "soundgram-project";
+  const GH_REPO = "SoundGram";
+  const GH_RELEASES_FALLBACK_URL = `https://github.com/${GH_OWNER}/${GH_REPO}/releases`;
+  const APK_CACHE_KEY = "sg_gh_apk_v1";
+  const APK_CACHE_TTL_MS = 5 * 60 * 1000;
+
+  let resolvedApk = null;
+
+  function parseVersionFromApkName(fileName) {
+    if (!fileName || typeof fileName !== "string") return null;
+    const base = fileName.replace(/\.apk$/i, "");
+    const match = base.match(/(?:^|[^0-9])v?(\d+\.\d+(?:\.\d+){0,2})(?=[^0-9]|$)/i);
+    return match ? match[1] : null;
+  }
+
+  function formatApkSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return "";
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function pickPreferredApk(apks) {
+    if (!Array.isArray(apks) || !apks.length) return null;
+    return (
+      apks.find((a) => /arm64|aarch64|afat/i.test(a.name)) ||
+      apks.find((a) => /universal/i.test(a.name)) ||
+      apks[0]
+    );
+  }
+
+  function buildApkRecord(fileName, downloadUrl, sizeBytes, fallbackTag) {
+    const parsedVersion = parseVersionFromApkName(fileName) || (fallbackTag ? fallbackTag.replace(/^v/i, "") : null);
+    return {
+      fileName,
+      downloadUrl,
+      sizeBytes: Number(sizeBytes) || 0,
+      version: parsedVersion || null,
+    };
+  }
+
+  function renderApkState() {
+    const isRu = currentLang === "ru";
+    const heroKicker = document.getElementById("heroKicker");
+    const heroBtn = document.getElementById("heroDownloadBtn");
+    const heroText = document.getElementById("heroDownloadText");
+    const navBtn = document.getElementById("navDownloadBtn");
+    const drawerBtn = document.getElementById("drawerDownloadBtn");
+    const cardBtn = document.getElementById("cardDownloadBtn");
+    const dlMeta = document.getElementById("dlApkMeta");
+    const specVersion = document.getElementById("specClientVersion");
+
+    const verLabel = resolvedApk && resolvedApk.version ? `v${resolvedApk.version}` : null;
+
+    if (heroKicker) {
+      if (verLabel) {
+        heroKicker.textContent = isRu
+          ? `Android-клиент · SoundGram ${verLabel} + Cherrygram`
+          : `Android Client · SoundGram ${verLabel} + Cherrygram`;
+      } else {
+        heroKicker.textContent = I18N[currentLang]["hero.kicker"];
+      }
+    }
+
+    if (specVersion) {
+      specVersion.textContent = verLabel || (isRu ? "Ожидается на GitHub" : "Pending on GitHub");
+    }
+
+    const targetUrl = resolvedApk && resolvedApk.downloadUrl ? resolvedApk.downloadUrl : GH_RELEASES_FALLBACK_URL;
+    const downloadBtns = [heroBtn, cardBtn, navBtn, drawerBtn].filter(Boolean);
+
+    downloadBtns.forEach((btn) => {
+      btn.setAttribute("href", targetUrl);
+      if (resolvedApk && resolvedApk.downloadUrl) {
+        btn.setAttribute("download", resolvedApk.fileName || "SoundGram.apk");
+        btn.removeAttribute("target");
+      } else {
+        btn.removeAttribute("download");
+        btn.setAttribute("target", "_blank");
+      }
+    });
+
+    if (heroText) {
+      heroText.textContent = verLabel
+        ? (isRu ? `Скачать APK (${verLabel})` : `Download APK (${verLabel})`)
+        : I18N[currentLang]["hero.btnDownload"];
+    }
+
+    if (dlMeta) {
+      if (resolvedApk) {
+        const parts = [resolvedApk.fileName];
+        if (verLabel) parts.push(verLabel);
+        const sizeStr = formatApkSize(resolvedApk.sizeBytes);
+        if (sizeStr) parts.push(sizeStr);
+        dlMeta.textContent = parts.join(" · ");
+      } else {
+        dlMeta.textContent = `${GH_OWNER}/${GH_REPO} · GitHub Releases`;
+      }
+    }
+  }
+
+  async function fetchJsonSafe(url) {
+    try {
+      const resp = await fetch(url, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store",
+      });
+      if (!resp.ok) return null;
+      return await resp.json();
+    } catch {
+      return null;
+    }
+  }
+
+  async function resolveLatestGithubApk() {
+    try {
+      const cachedRaw = sessionStorage.getItem(APK_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Date.now() - cached.ts < APK_CACHE_TTL_MS && cached.data) {
+          resolvedApk = cached.data;
+          renderApkState();
+          return;
+        }
+      }
+    } catch {}
+
+    // 1. Check GitHub Releases first
+    const releases = await fetchJsonSafe(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/releases?per_page=10`);
+    if (Array.isArray(releases)) {
+      for (const rel of releases) {
+        if (!rel || rel.draft) continue;
+        const apkAssets = (rel.assets || []).filter((a) => a && /\.apk$/i.test(a.name) && a.browser_download_url);
+        const picked = pickPreferredApk(apkAssets);
+        if (picked) {
+          resolvedApk = buildApkRecord(picked.name, picked.browser_download_url, picked.size, rel.tag_name);
+          break;
+        }
+      }
+    }
+
+    // 2. Fallback: check APK files uploaded directly to SoundGram or site repositories
+    if (!resolvedApk) {
+      const repoRoots = [
+        `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/`,
+        `https://api.github.com/repos/${GH_OWNER}/site/contents/`,
+      ];
+      for (const rootUrl of repoRoots) {
+        const items = await fetchJsonSafe(rootUrl);
+        if (!Array.isArray(items)) continue;
+        const apks = items.filter((f) => f && f.type === "file" && /\.apk$/i.test(f.name) && f.download_url);
+        let picked = pickPreferredApk(apks);
+        if (!picked) {
+          for (const subDir of items.filter((f) => f && f.type === "dir" && /^(apk|releases)$/i.test(f.name))) {
+            const subItems = await fetchJsonSafe(subDir.url);
+            if (!Array.isArray(subItems)) continue;
+            picked = pickPreferredApk(
+              subItems.filter((f) => f && f.type === "file" && /\.apk$/i.test(f.name) && f.download_url)
+            );
+            if (picked) break;
+          }
+        }
+        if (picked) {
+          resolvedApk = buildApkRecord(picked.name, picked.download_url, picked.size, null);
+          break;
+        }
+      }
+    }
+
+    if (resolvedApk) {
+      try {
+        sessionStorage.setItem(APK_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: resolvedApk }));
+      } catch {}
+    }
+
+    renderApkState();
+  }
+
+  renderApkState();
+  resolveLatestGithubApk();
 })();
